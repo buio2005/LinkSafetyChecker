@@ -313,6 +313,9 @@ result.server_reliable = !(result.server === "cloudflare" && finalCdn !== "Cloud
             }
           )
 
+          // Chiave errata o limite superato: nessun dato, non "IP pulito".
+          if (!abuse.ok) throw new Error("AbuseIPDB " + abuse.status)
+
           const abuse_data = await abuse.json()
           let score = abuse_data?.data?.abuseConfidenceScore
 
@@ -363,6 +366,10 @@ result.server_reliable = !(result.server === "cloudflare" && finalCdn !== "Cloud
             })
           }
         )
+
+        // Chiave errata o limite superato: il controllo non e' avvenuto,
+        // quindi l'esito e' "unknown" e non "clean".
+        if (!google.ok) throw new Error("Safe Browsing " + google.status)
 
         const google_data = await google.json()
 
@@ -503,7 +510,7 @@ result.domain_created = domain_created
 result.domain_queried = domain_queried
 result.domain_updated = domain_updated
 result.domain_age_days = age_days
-result.domain_age = age_days ? age_days + " giorni" : "non disponibile"
+result.domain_age = age_days !== null ? age_days + " giorni" : "non disponibile"
 
 
 // DOMAIN RISK (corretto e coerente con RDAP)
@@ -542,8 +549,9 @@ if (!result.security_headers.xcontent) score -= 5
 if (!result.security_headers.referrer) score -= 5
 
 // Età dominio
-if (age_days && age_days < 30) score -= 30
-else if (age_days && age_days < 180) score -= 15
+// (il confronto con null serve: un dominio nato oggi ha age_days = 0)
+if (age_days !== null && age_days < 30) score -= 30
+else if (age_days !== null && age_days < 180) score -= 15
 
 // Reputazione IP
 if (result.ip_reputation === "alta (rischio elevato)") score -= 50
@@ -606,19 +614,25 @@ if (result.ip_reputation === "alta (rischio elevato)") {
   breakdown.push("❌ IP segnalato (-50)")
 } else if (result.ip_reputation === "media") {
   breakdown.push("⚠ IP sospetto (-25)")
+} else if (result.ip_reputation !== "bassa") {
+  breakdown.push("⚠ Reputazione IP non disponibile")
 } else {
   breakdown.push("✔ IP pulito")
 }
 
 if (result.safe_browsing === "malicious") {
   breakdown.push("❌ Segnalato da Google (-80)")
+} else if (result.safe_browsing === "unknown") {
+  breakdown.push("⚠ Controllo Google non disponibile")
 } else {
   breakdown.push("✔ Nessuna segnalazione Google")
 }
 
-if (age_days && age_days < 30) {
+if (age_days === null) {
+  breakdown.push("⚠ Età del dominio non disponibile")
+} else if (age_days < 30) {
   breakdown.push("❌ Dominio molto recente (-30)")
-} else if (age_days && age_days < 180) {
+} else if (age_days < 180) {
   breakdown.push("⚠ Dominio recente (-15)")
 } else {
   breakdown.push("✔ Dominio consolidato")
@@ -658,6 +672,18 @@ else if (score >= 50) {
 else {
   verdict = "danger"
   verdict_text = "❌ Possibili rischi rilevati"
+}
+
+// Mai "sicuro" se manca un controllo essenziale o se il dominio e' giovane:
+// lo declassiamo ad "attenzione".
+if (verdict === "safe" && result.safe_browsing === "unknown") {
+  verdict = "medium"
+  verdict_text = "⚠ Analisi incompleta: controllo Google non disponibile"
+}
+
+if (verdict === "safe" && domain_risk === "medium") {
+  verdict = "medium"
+  verdict_text = "⚠ Dominio registrato da meno di 6 mesi: verifica prima di fidarti"
 }
 
 // override forti (priorità alta)

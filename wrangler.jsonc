@@ -16,21 +16,11 @@
   "workers_dev": true,
   "preview_urls": false,
 
-  // Invocation logs and metrics, already enabled on the deployed Worker.
+  // Logs are off on purpose: the analysed address is part of the request URL,
+  // so enabling them would store what visitors check. The tool page promises
+  // that this does not happen. For debugging use "wrangler tail" (live, not stored).
   "observability": {
-    "enabled": true,
-    "head_sampling_rate": 1,
-    "logs": {
-      "enabled": true,
-      "head_sampling_rate": 1,
-      "persist": true,
-      "invocation_logs": true
-    },
-    "traces": {
-      "enabled": false,
-      "persist": true,
-      "head_sampling_rate": 1
-    }
+    "enabled": false
   }
 
   // ABOUT SECRETS
