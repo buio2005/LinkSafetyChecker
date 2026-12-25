@@ -260,10 +260,6 @@ header p {
 /* Intestazione del dominio */
 .site-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
 .site-id { display: flex; align-items: flex-start; gap: .875rem; min-width: 0; }
-.site-id img {
-  width: 2.75rem; height: 2.75rem; flex: none; border-radius: .625rem;
-  background: var(--inset); border: 1px solid var(--border); padding: .375rem;
-}
 .site-name { font-size: 1.15rem; font-weight: 700; word-break: break-word; }
 .site-title { font-size: .875rem; color: var(--text-2); margin-top: .1rem; }
 .site-path {
@@ -320,8 +316,8 @@ header p {
    8. PIE' DI PAGINA
    ------------------------------------------------------------------ */
 footer { margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid var(--border); }
-footer h5 { display: flex; align-items: center; gap: .5rem; font-size: .95rem; font-weight: 600; margin-bottom: 1rem; }
-footer h5 .icon { width: 1rem; height: 1rem; color: var(--accent); }
+footer h2 { display: flex; align-items: center; gap: .5rem; font-size: .95rem; font-weight: 600; margin-bottom: 1rem; }
+footer h2 .icon { width: 1rem; height: 1rem; color: var(--accent); }
 footer p { color: var(--text-2); font-size: .875rem; }
 
 details { margin-bottom: .625rem; }
@@ -340,6 +336,21 @@ details > div { padding: 1rem; font-size: .875rem; color: var(--text-2); }
 .colophon a:hover { color: var(--text); }
 
 .stack > * + * { margin-top: 1.25rem; }
+
+/* ------------------------------------------------------------------
+   9. TESTI INFORMATIVI
+   ------------------------------------------------------------------ */
+.info { margin-top: 3.5rem; }
+.info section + section { margin-top: 2.5rem; }
+.info h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: .75rem; }
+.info p, .info li { color: var(--text-2); }
+.info ul { margin: 0; padding-left: 1.25rem; }
+.info li + li { margin-top: .5rem; }
+.info .more { margin-top: 1rem; }
+.table-wrap { overflow-x: auto; }
+.info table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.info th, .info td { text-align: left; padding: .625rem .75rem .625rem 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+.info th { font-size: .75rem; color: var(--text-3); }
 </style>
 </head>
 <body>
@@ -463,7 +474,6 @@ details > div { padding: 1rem; font-size: .875rem; color: var(--text-2); }
       <div class="card span-2">
         <div class="site-head">
           <div class="site-id">
-            <img id="faviconImg" src="" alt="" width="44" height="44">
             <div style="min-width:0">
               <h3 class="site-name" id="resDomain"></h3>
               <p class="site-title" id="resTitle"></p>
@@ -553,32 +563,93 @@ details > div { padding: 1rem; font-size: .875rem; color: var(--text-2); }
     </div>
   </div>
 
+  <!-- TESTI INFORMATIVI: scritti direttamente nell'HTML, cosi' li leggono anche
+       i motori di ricerca e i bot delle AI. Se cambi il Worker (controlli, punteggi,
+       servizi usati), aggiorna anche questa sezione. -->
+  <main class="info">
+    <section>
+      <h2>Come capire se un link è sicuro</h2>
+      <p>Incolla il link qui sopra <strong>senza aprirlo</strong>. Link Safety Checker visita la pagina al posto tuo, controlla se Google l'ha segnalata per malware o phishing, da quanto tempo esiste il dominio e com'è configurato il sito, poi ti dà un verdetto e un punteggio da 0 a 100. È gratuito e non serve registrarsi.</p>
+    </section>
+
+    <section>
+      <h2>Cosa controlla e con quali fonti</h2>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Controllo</th><th>Fonte</th><th>Cosa riceve la fonte</th></tr></thead>
+        <tbody>
+          <tr><td>Malware e phishing segnalati</td><td>Google Safe Browsing</td><td>Il link completo</td></tr>
+          <tr><td>HTTPS e header di sicurezza</td><td>Il sito analizzato</td><td>Una visita dal nostro servizio, non da te</td></tr>
+          <tr><td>Età del dominio</td><td>Registri RDAP, in alternativa whois.vu</td><td>Il dominio</td></tr>
+          <tr><td>Certificato</td><td>Cert Spotter</td><td>Il dominio</td></tr>
+          <tr><td>Indirizzo IP</td><td>Google Public DNS</td><td>Il dominio</td></tr>
+          <tr><td>Reputazione dell'IP</td><td>AbuseIPDB</td><td>L'IP del sito</td></tr>
+          <tr><td>Hosting e rete</td><td>ip-api.com</td><td>L'IP del sito</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Come leggere il verdetto</h2>
+      <ul>
+        <li><strong>Affidabile:</strong> nessun segnale tecnico preoccupante. Non è una garanzia sull'onestà di chi gestisce il sito.</li>
+        <li><strong>Attenzione:</strong> per esempio il dominio ha meno di 6 mesi, oppure un controllo importante non è riuscito.</li>
+        <li><strong>Rischioso:</strong> il sito è segnalato da Google, il dominio ha meno di 30 giorni oppure il punteggio è sotto 50.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Domande frequenti</h2>
+      <details>
+        <summary>Cos'è il Trust Score?
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </summary>
+        <div>Un punteggio che parte da 100 e scende quando manca qualcosa: 40 punti in meno senza HTTPS, 80 se Google segnala il link, fino a 50 per un IP con cattiva reputazione, 30 se il dominio ha meno di 30 giorni e 15 se ha meno di 6 mesi. Gli header di sicurezza mancanti tolgono da 5 a 10 punti ciascuno.</div>
+      </details>
+      <details>
+        <summary>Un punteggio alto significa che è sicuro?
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </summary>
+        <div>No. Il punteggio riassume segnali tecnici, non garantisce l'onestà di chi gestisce il sito. Usalo come indizio, mai come unica prova: nel dubbio, non inserire dati personali o di pagamento.</div>
+      </details>
+      <details>
+        <summary>Perché conta l'età del dominio?
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </summary>
+        <div>I siti usati per phishing o truffe girano spesso su domini registrati da pochi giorni o settimane, perché vengono abbandonati in fretta. Un dominio consolidato è generalmente più affidabile.</div>
+      </details>
+      <details>
+        <summary>Cosa non può vedere?
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </summary>
+        <div>Non riconosce una truffa appena nata che nessuno ha ancora segnalato, un negozio che non spedisce la merce o un sito onesto violato da poco. Non analizza i file da scaricare e non vede le pagine che richiedono l'accesso.</div>
+      </details>
+      <details>
+        <summary>Posso incollare qualsiasi link?
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </summary>
+        <div>Evita i link personali, come quelli per reimpostare una password, confermare un account o aprire un documento privato: il nostro servizio visita la pagina e il link completo viene inviato a Google Safe Browsing.</div>
+      </details>
+      <details>
+        <summary>È diverso da VirusTotal?
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </summary>
+        <div>Sì. VirusTotal confronta un link o un file con molti motori antivirus. Link Safety Checker non analizza file: riunisce in un'unica pagina in italiano le segnalazioni di Google, l'età del dominio e la configurazione del sito, e spiega il risultato. Se hai un dubbio serio, usali entrambi.</div>
+      </details>
+      <p class="more">Vuoi approfondire? Leggi la <a href="https://tivustream.com/come-verificare-se-un-sito-e-sicuro-con-link-safety-checker/" target="_blank" rel="noopener"><strong>guida completa a Link Safety Checker</strong></a>.</p>
+    </section>
+  </main>
+
   <footer>
     <div class="grid grid-2" style="gap:2.5rem">
       <div>
-        <h5><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg> Guida ai risultati</h5>
-        <details>
-          <summary>Cos'è il Trust Score?
-            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </summary>
-          <div>Un algoritmo che valuta HTTPS, header di sicurezza, reputazione dell'IP, segnalazioni di Google e età del dominio per stimare l'affidabilità complessiva.</div>
-        </details>
-        <details>
-          <summary>Perché conta l'età del dominio?
-            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </summary>
-          <div>I siti usati per phishing o truffe girano quasi sempre su domini registrati da pochi giorni o settimane, perché vengono bruciati in fretta. Un dominio consolidato è generalmente più affidabile.</div>
-        </details>
-        <details>
-          <summary>Un punteggio alto significa che è sicuro?
-            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </summary>
-          <div>No. Il punteggio riassume segnali tecnici, non garantisce l'onestà di chi gestisce il sito. Usalo come indizio, mai come unica prova: nel dubbio, non inserire dati personali o di pagamento.</div>
-        </details>
+        <h2><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Privacy</h2>
+        <p>Non conserviamo gli indirizzi analizzati, non tracciamo le ricerche e non usiamo cookie di terze parti. Per fare i controlli, il nostro servizio, che gira su Cloudflare, invia link, dominio o IP del sito alle fonti elencate nella tabella. Le richieste partono dal nostro servizio, quindi quelle fonti non vedono il tuo indirizzo IP. Caratteri e icone sono inclusi nella pagina stessa.</p>
       </div>
       <div>
-        <h5><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Privacy</h5>
-        <p>Non memorizziamo gli indirizzi analizzati, non tracciamo le ricerche e non usiamo cookie di terze parti. Questa pagina non carica risorse da server esterni: caratteri e icone sono inclusi nella pagina stessa.</p>
+        <h2><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg> Chi lo ha creato</h2>
+        <p>Link Safety Checker è sviluppato da <a href="https://tivustream.com/"><strong>TivuStream</strong></a>, progetto italiano indipendente su privacy e sicurezza online. Il codice è pubblico su <a href="https://github.com/buio2005/LinkSafetyChecker" target="_blank" rel="noopener"><strong>GitHub</strong></a>.</p>
       </div>
     </div>
 
@@ -729,18 +800,9 @@ function renderResults(data) {
   $("resDomain").textContent = data.domain || "—";
   $("resTitle").textContent = (data.meta && data.meta.title) || "";
 
-  // Molti siti non hanno una favicon recuperabile: meglio nessuna immagine
-  // che il riquadro grigio dell'immagine rotta.
-  const favicon = $("faviconImg");
-  const faviconUrl = (data.meta && data.meta.favicon) || "";
-  favicon.alt = "";
-  favicon.onerror = () => favicon.classList.add("hidden");
-  if (faviconUrl) {
-    favicon.classList.remove("hidden");
-    favicon.src = faviconUrl;
-  } else {
-    favicon.classList.add("hidden");
-  }
+  // L'icona del sito analizzato non viene mostrata di proposito: il browser
+  // del visitatore dovrebbe scaricarla da Google, e la pagina promette di
+  // non caricare risorse da server esterni.
 
   // Se e' stata analizzata una pagina precisa, mostriamo quale:
   // "sito.com" e "sito.com/login-verifica" non sono la stessa cosa.
